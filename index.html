@@ -269,7 +269,7 @@
 .arc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:18px}
 .arc-head h2{grid-column:2;font-family:Poppins,sans-serif;font-weight:400;font-size:22px;margin:0}
 .arc-back,.arc-close{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
-.arc-back{grid-column:1;justify-self:start}.arc-close{grid-column:3;justify-self:end}
+.arc-back{grid-column:1;justify-self:start}.arc-r{grid-column:3;justify-self:end;display:flex;align-items:center;gap:14px}
 .arc-back:hover,.arc-close:hover{border-color:var(--ink)}
 .arc-menu{display:grid;gap:12px}
 .arc-pick{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto 1fr;column-gap:18px;text-align:left;font:inherit;color:var(--ink);background:var(--pop);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s,transform .2s}
@@ -281,6 +281,14 @@
 .arc-play canvas{display:block;width:100%;max-height:68vh;aspect-ratio:480/540;object-fit:contain;background:var(--bg);border-radius:14px;cursor:crosshair;touch-action:none}
 .arc-score{display:flex;justify-content:space-between;font-size:14px;margin:12px 4px 0;font-variant-numeric:tabular-nums}.arc-score #arc-best{color:var(--muted)}
 @media (max-width:480px){.arc-pick{grid-template-columns:84px 1fr}.arc-pick canvas{width:84px;height:63px}}
+.bar-r{display:flex;align-items:center;gap:18px}
+.home-name{font:inherit;font-size:14px;color:inherit;background:none;border:0;padding:0;cursor:pointer}.home-name:hover{text-decoration:underline}
+.arc-head{grid-template-columns:auto 1fr auto;gap:12px}.arc-head h2{text-align:center}
+@media (max-width:560px){.arc .switch .swl,.page-bar .switch .swl{display:none}}
+@media (max-width:560px){.tabs{max-width:100%;overflow-x:auto}.tabs .tab{white-space:nowrap}}
+.page-about summary{color:var(--ink);font-weight:400}.page-about .about-pop{z-index:5}
+.about-pop{width:390px}
+.about-exp{color:var(--ink);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -290,7 +298,7 @@
     <details class="about">
       <summary>About me</summary>
       <div class="about-pop">
-        <p>I'm Maria, finishing my Master of Management in Analytics at McGill after a Finance degree (uOttawa, 2024) and roles at Export Development Canada, the Department of National Defence and Bombardier. I'm looking for data science roles in Toronto and Montreal.</p>
+        <p>Hi, I'm Maria! I'm finishing up my Master of Management in Analytics at McGill. Before that, I studied finance at the University of Ottawa, where I graduated magna cum laude and was part of the co-op program. Along the way, I've spent around two years working in finance, government, and aerospace, which you can read more about <a class="about-exp" href="#experience">here</a>.</p><p>Outside of work, you'll usually find me planning my next trip, with around 16 countries down so far, or baking something new for my family and friends. I love anything artsy, whether that's wandering through a gallery, checking out an interactive art show, or catching a musical or a concert. I also love painting, making things at home, and building fun little projects, which you can see <a class="about-exp" href="#fun">here</a>. Feel free to look around, and I hope you enjoy the site!</p>
         <p class="about-links"><a href="https://www.linkedin.com/in/mariabssadh">LinkedIn</a><a href="https://github.com/mariabssadh">GitHub</a></p>
       </div>
     </details>
@@ -542,7 +550,7 @@ const groups = {
 };
 function topHTML(title, color, intro) {
   return `<div class="page-top" style="--c:${color};--on:${onColor(color)}"><div class="page-inner">
-    <div class="page-bar"><span>Maria George Bssadh</span><button class="close" type="button">Close</button></div>
+    <div class="page-bar"><details class="about page-about"><summary>Maria George Bssadh</summary><div class="about-pop">${document.querySelector("nav .about-pop").innerHTML}</div></details><div class="bar-r"><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Lights"><span class="sw"><i></i></span><span class="swl">Lights off</span></button><button class="close" type="button">Back to home</button></div></div>
     <h1 id="page-title">${title}</h1>${intro ? `<p class="kind" style="margin:22px 0 0;font-size:18px;max-width:34em">${intro}</p>` : ""}
   </div></div>`;
 }
@@ -599,6 +607,7 @@ function render() {
     const [x, y] = originFor(groups[id] ? "projects" : id);
     page.style.transition = "none"; page.style.setProperty("--x", x + "px"); page.style.setProperty("--y", y + "px"); void page.offsetWidth; page.style.transition = "";
     page.innerHTML = groups[id] ? groupHTML(tab) : infoHTML(id);
+    if (window.applyTheme) applyTheme();
     page.scrollTop = 0;
     page.classList.add("open");
     document.body.style.overflow = "hidden";
@@ -616,7 +625,7 @@ page.addEventListener("click", e => {
     page.querySelector(".tab-intro").textContent = groups[k].intro;
     page.querySelector(".plist").innerHTML = projectItems(k, sectionColor.projects);
   }
-  if (e.target.closest(".close")) { history.pushState("", "", location.pathname); render(); }
+  if (e.target.closest(".close, .home-name")) { history.pushState("", "", location.pathname); render(); }
   const nx = e.target.closest("[data-next]");
   if (nx) { location.hash = nx.dataset.next; }
 });
@@ -637,9 +646,9 @@ const THEMES={dark:{"--bg":"#11161D","--ink":"#EEF2F7","--muted":"#8E99A8","--li
  light:{"--bg":"#F7F9FB","--ink":"#0F1B2D","--muted":"#66707D","--line":"#E1E5EA","--chip":"#EEF1F5","--pop":"#FFFFFF","--acc":"#1E3A5F","--acc-on":"#FFFFFF","--root":"#0F1B2D","--pagebg":"#F7F9FB"}};
 let MODE="dark"; try{MODE=localStorage.getItem("mode")||"dark";}catch(e){}
 function applyTheme(){const r=document.documentElement.style;for(const [k,v] of Object.entries(THEMES[MODE]))r.setProperty(k,v);
-  const sw=document.getElementById("switch");if(sw){sw.setAttribute("aria-checked",MODE==="light");document.getElementById("swl").textContent=MODE==="light"?"Lights on":"Lights off";}}
+  document.querySelectorAll(".switch").forEach(sw=>{sw.setAttribute("aria-checked",MODE==="light");sw.querySelector(".swl").textContent=MODE==="light"?"Lights on":"Lights off";});if(window.__arcIcons)__arcIcons();}
 applyTheme();
-addEventListener("load",()=>{applyTheme();document.getElementById("switch").onclick=()=>{MODE=MODE==="dark"?"light":"dark";try{localStorage.setItem("mode",MODE);}catch(e){}applyTheme();};});
+addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.target.closest(".switch"))return;MODE=MODE==="dark"?"light":"dark";try{localStorage.setItem("mode",MODE);}catch(e){}applyTheme();});
 </script><script>addEventListener("load",()=>{
   const opts4=[["Projects","#projects"],["Experience","#experience"],["Education","#education"],["Skills","#skills"]];
   const NS="http://www.w3.org/2000/svg", R={x:450,y:36}, xs=[135,345,555,765], LY=200;
@@ -698,7 +707,7 @@ addEventListener("load",()=>{applyTheme();document.getElementById("switch").oncl
   const wrap = document.createElement("div");
   wrap.className = "arc-wrap"; wrap.hidden = true;
   wrap.innerHTML = `<div class="arc" role="dialog" aria-modal="true" aria-labelledby="arc-t">
-    <div class="arc-head"><button type="button" class="arc-back" id="arc-back" hidden>Back to games</button><h2 id="arc-t">Pick a game</h2><button type="button" class="arc-close" id="arc-close">Close</button></div>
+    <div class="arc-head"><button type="button" class="arc-back" id="arc-back" hidden>Back to games</button><h2 id="arc-t">Pick a game</h2><div class="arc-r"><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Lights"><span class="sw"><i></i></span><span class="swl">Lights off</span></button><button type="button" class="arc-close" id="arc-close">Back to home</button></div></div>
     <div class="arc-menu" id="arc-menu">${GAMES.map(g => `<button type="button" class="arc-pick" data-g="${g.id}"><canvas width="120" height="90" data-icon="${g.id}"></canvas><span class="arc-n">${g.name}</span><span class="arc-d">${g.desc}</span><span class="arc-b" data-best="${g.id}"></span></button>`).join("")}</div>
     <div class="arc-play" id="arc-play" hidden><canvas id="arc-cv" width="480" height="540"></canvas><p class="arc-score"><span id="arc-score">0</span><span id="arc-best"></span></p></div>
   </div>`;
@@ -803,7 +812,12 @@ addEventListener("load",()=>{applyTheme();document.getElementById("switch").oncl
     if (e.key === " " && state !== "menu" && document.activeElement !== $("arc-back") && document.activeElement !== $("arc-close")) { e.preventDefault(); cv.dispatchEvent(new PointerEvent("pointerdown", { clientX: cv.getBoundingClientRect().left + mouse.x * cv.getBoundingClientRect().width / W, clientY: cv.getBoundingClientRect().top + mouse.y * cv.getBoundingClientRect().height / H })); } });
   wrap.addEventListener("click", e => { if (e.target === wrap) close(); const b = e.target.closest(".arc-pick"); if (b) pick(b.dataset.g); });
   $("arc-close").onclick = close; $("arc-back").onclick = showMenu;
-  window.openArcade = open; window.__arc = { pick, mouse, get state() { return state; }, get game() { return game; } };
+  window.__arcIcons = drawIcons; window.openArcade = open; window.__arc = { pick, mouse, get state() { return state; }, get game() { return game; } };
 })();
+</script><script>
+document.addEventListener("click",e=>{if(e.target.closest(".about-exp"))document.querySelectorAll("details.about[open]").forEach(d=>d.open=false);});
+document.querySelector("nav .name").addEventListener("click",e=>{e.preventDefault();const d=document.querySelector("nav .about");d.open=!d.open;});
+document.addEventListener("click",e=>{document.querySelectorAll("details.about[open]").forEach(d=>{if(!d.contains(e.target)&&!e.target.closest("nav .name"))d.open=false;});});
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.about[open]").forEach(d=>d.open=false);});
 </script></body>
 </html>
