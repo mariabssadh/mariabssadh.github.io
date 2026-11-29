@@ -248,6 +248,13 @@ const projects = [
     overview: "We studied how the 2025 US tariffs reshaped trade between the US and Mexico using US government trade data, then built a tool that helps Mexican fruit and vegetable suppliers decide when to ship, which route to use and which products to send.",
     role: "Compared produce with other goods, compared US entry states and transport modes, and worked out freight cost per kg by route.",
     tags: ["Multivariate statistics", "pandas", "BTS and CBP data"], status: "Code coming soon" },
+  { group: "personal", id: "pickle", title: "Pickle", sub: "Personal · Python", color: C.sage, x: 0, y: 0, s: 0,
+    kind: "Personal project · Python desktop app",
+    full: "Pickle: a pixel frog desk buddy",
+    question: "Can a tiny desktop pet make a long day at the computer more fun?",
+    overview: "Pickle is a little pixel frog that lives on my Mac's desktop. It dances, keeps me company while I work, and has shortcuts to Todoist and Claude so my to-do list and AI help are one click away. It's completely free to run.",
+    role: "I came up with the idea and the features, and vibe coded it in Python, using AI to help write the code while I directed, tested and refined it.",
+    tags: ["Python", "Vibe coding", "Desktop app", "macOS"], link: "https://github.com/mariabssadh/pickle-desk-buddy" },
   { group: "personal", id: "aldo", title: "ALDO return agent", sub: "Hackathon · GenAI", color: C.plum, x: 19, y: 56, s: 78,
     kind: "Personal project · Generative AI hackathon",
     full: "Return Check Agent for ALDO",
@@ -379,7 +386,7 @@ const page = document.getElementById("page");
 const groups = {
   projects: { title: "Projects", tabs: ["personal", "masters", "research"] },
   research: { title: "Research", label: "Research", intro: "Research projects and write-ups.", order: [] },
-  personal: { title: "Personal Projects", label: "Personal", intro: "Hackathons and competitions I joined outside of class.", color: C.orange, order: ["qloop", "fiam", "aldo"] },
+  personal: { title: "Personal Projects", label: "Personal", intro: "Hackathons, competitions, and things I built for fun!", color: C.orange, order: ["qloop", "fiam", "aldo", "pickle"] },
   masters: { title: "Master's Projects", label: "Master's", intro: "From my MMA at McGill: real data, from prediction and deep learning to causal inference and production ML.", color: C.blue, order: ["spark", "flowbridge", "uplift", "art", "cyber", "pipeline"] }
 };
 function topHTML(title, color, intro) {
@@ -388,7 +395,7 @@ function topHTML(title, color, intro) {
     <h1 id="page-title">${title}</h1>${intro ? `<p class="kind" style="margin:22px 0 0;font-size:18px;max-width:34em">${intro}</p>` : ""}
   </div></div>`;
 }
-const ONE_LINE = {"qloop": "An AI vitals chair that alerts ER nurses when a waiting patient gets worse.", "fiam": "AI agents that read company filings and build a market-neutral portfolio.", "aldo": "An AI agent that helps ALDO check shoe returns faster.", "spark": "Predicts student burnout from phone data so counsellors can reach out early.", "flowbridge": "How the 2025 tariffs reshaped US–Mexico produce trade, plus a shipping tool.", "uplift": "Finds which customers buy because of an email, not just after it.", "art": "A deep learning model that tells real art from AI-generated images.", "cyber": "A text model that flags cyberbullying in online posts.", "pipeline": "A pipeline that processes data in batches and as a live stream."};
+const ONE_LINE = {"pickle": "A pixel frog that lives on my desktop, dances, and opens Todoist and Claude.", "qloop": "An AI vitals chair that alerts ER nurses when a waiting patient gets worse.", "fiam": "AI agents that read company filings and build a market-neutral portfolio.", "aldo": "An AI agent that helps ALDO check shoe returns faster.", "spark": "Predicts student burnout from phone data so counsellors can reach out early.", "flowbridge": "How the 2025 tariffs reshaped US–Mexico produce trade, plus a shipping tool.", "uplift": "Finds which customers buy because of an email, not just after it.", "art": "A deep learning model that tells real art from AI-generated images.", "cyber": "A text model that flags cyberbullying in online posts.", "pipeline": "A pipeline that processes data in batches and as a live stream."};
 function projectItems(key, color) {
   if (!groups[key].order.length) return `<p class="empty">Coming soon.</p>`;
   return `<div class="cards">` + groups[key].order.map(id => projects.find(p => p.id === id)).map(p => `
