@@ -566,7 +566,7 @@ tidy(); addEventListener("resize", tidy);
 const page = document.getElementById("page");
 
 const groups = {
-  projects: { title: "Projects", tabs: ["personal", "masters", "fun", "research"] },
+  projects: { title: "Projects", tabs: ["personal", "fun", "masters", "research"] },
   fun: { title: "Personal", label: "Personal", intro: "Things I built for fun!", order: ["pickle"] },
   research: { title: "Research", label: "Research", intro: "Research projects and write-ups.", order: [] },
   personal: { title: "Hackathons", label: "Hackathons", intro: "Hackathons and competitions I joined outside of class.", color: C.orange, order: ["qloop", "fiam", "aldo"] },
@@ -729,7 +729,7 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
                  set(k, v) { try { localStorage.setItem("best_" + k, v); } catch (e) {} } };
   const TOUCH = matchMedia("(pointer: coarse)").matches;
   const GAMES = [
-    { id: "jumper", name: "Jumper", desc: TOUCH ? "Bounce as high as you can. Tilt your phone to steer." : "Bounce as high as you can. Move your mouse to steer." },
+    { id: "whack", name: "Whack-a-dot", desc: TOUCH ? "Tap the dots before they disappear. You have 30 seconds." : "Click the dots before they disappear. You have 30 seconds." },
     { id: "stack", name: "Stack", desc: TOUCH ? "Tap to drop each block. Build the tallest tower." : "Click to drop each block. Build the tallest tower." },
     { id: "dodge", name: "Dodge", desc: TOUCH ? "Tilt your phone to move and avoid the dots. Survive as long as you can." : "Move your mouse to avoid the dots. Survive as long as you can." }
   ];
@@ -751,6 +751,8 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
       const x = c.getContext("2d"), a = css("--acc"), ink = css("--ink"), ln = css("--line");
       x.clearRect(0, 0, 120, 90);
       const id = c.dataset.icon;
+      if (id === "whack") { x.fillStyle = a; [[30, 30, 8], [84, 24, 6], [62, 62, 10], [24, 70, 5]].forEach(([px, py, r]) => { x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); });
+        x.strokeStyle = a; x.lineWidth = 2; x.globalAlpha = .5; x.beginPath(); x.arc(92, 66, 12, 0, 7); x.stroke(); x.globalAlpha = 1; }
       if (id === "jumper") { x.fillStyle = ln; [[20, 70, 34], [62, 48, 34], [30, 26, 34]].forEach(([px, py, w]) => { x.beginPath(); x.roundRect(px, py, w, 5, 3); x.fill(); });
         x.fillStyle = a; x.beginPath(); x.arc(78, 30, 8, 0, 7); x.fill(); }
       if (id === "stack") { [[30, 70, 60], [34, 58, 52], [38, 46, 44], [38, 34, 44]].forEach(([px, py, w], i) => { x.globalAlpha = 1 - i * .18; x.fillStyle = a; x.beginPath(); x.roundRect(px, py, w, 11, 2); x.fill(); }); x.globalAlpha = 1; x.fillStyle = ink; x.beginPath(); x.roundRect(62, 16, 44, 11, 2); x.fill(); }
@@ -774,6 +776,26 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
       return p.y < H + 30; },
     draw() { g.fillStyle = css("--muted"); for (const s of this.plats) { g.beginPath(); g.roundRect(s.x, s.y, s.w, 7, 4); g.fill(); }
       g.fillStyle = css("--acc"); g.beginPath(); g.arc(this.p.x, this.p.y, 10, 0, 7); g.fill(); }
+  };
+
+  // ---------- Whack-a-dot ----------
+  const Whack = {
+    T: 30,
+    start() { this.d = []; this.pops = []; this.t = 0; this.spawn = .3; this.score = 0; },
+    step(dt) { const s = dt / 60; this.t += s; if (this.t >= this.T) return false;
+      const k = this.t / this.T; this.spawn -= s;
+      if (this.spawn <= 0) { this.spawn = .8 - .5 * k; const r = 26 - 8 * k;
+        this.d.push({ x: r + 10 + Math.random() * (W - 2 * r - 20), y: 50 + r + Math.random() * (H - 70 - 2 * r), r, age: 0, life: 1.6 - .9 * k }); }
+      this.d.forEach(d => d.age += s); this.d = this.d.filter(d => d.age < d.life);
+      this.pops.forEach(p => p.a += s * 3); this.pops = this.pops.filter(p => p.a < 1); return true; },
+    tap(x, y) { for (let i = this.d.length - 1; i >= 0; i--) { const d = this.d[i];
+        if (Math.hypot(d.x - x, d.y - y) < d.r + 12) { this.d.splice(i, 1); this.score++; this.pops.push({ x: d.x, y: d.y, r: d.r, a: 0 }); return; } } },
+    draw() { const a = css("--acc");
+      g.fillStyle = css("--line"); g.fillRect(0, 0, W, 5); g.fillStyle = css("--ink"); g.fillRect(0, 0, W * Math.max(0, 1 - this.t / this.T), 5);
+      for (const d of this.d) { const grow = Math.min(1, d.age / .12), fade = Math.min(1, (d.life - d.age) / .25);
+        g.globalAlpha = fade; g.fillStyle = a; g.beginPath(); g.arc(d.x, d.y, d.r * grow, 0, 7); g.fill(); }
+      g.lineWidth = 2; for (const p of this.pops) { g.globalAlpha = 1 - p.a; g.strokeStyle = a; g.beginPath(); g.arc(p.x, p.y, p.r + p.a * 22, 0, 7); g.stroke(); }
+      g.globalAlpha = 1; }
   };
 
   // ---------- Stack ----------
@@ -807,7 +829,7 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
     draw() { g.fillStyle = css("--muted"); for (const e of this.e) { g.beginPath(); g.arc(e.x, e.y, e.r, 0, 7); g.fill(); }
       g.fillStyle = css("--acc"); g.beginPath(); g.arc(this.p.x, this.p.y, 8, 0, 7); g.fill(); }
   };
-  const IMPL = { jumper: Jumper, stack: Stack, dodge: Dodge };
+  const IMPL = { whack: Whack, jumper: Jumper, stack: Stack, dodge: Dodge };
 
   function msg(t1, t2) { g.fillStyle = css("--ink"); g.textAlign = "center"; g.font = "500 22px Poppins, sans-serif"; g.fillText(t1, W / 2, H / 2 - 8);
     g.fillStyle = css("--muted"); g.font = "14px Inter, sans-serif"; g.fillText(t2, W / 2, H / 2 + 20); }
@@ -815,14 +837,21 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
     const b = best.get(state === "menu" ? "" : cur); $("arc-best").textContent = b ? "Best " + (game === Dodge ? (+b).toFixed(1) + "s" : b) : ""; }
   let cur = null;
   // Tilt controls for phones: steer by tilting, with finger drag as a fallback
-  const tilt = { on: false, g: 0, b: 0, b0: null, asked: false };
+  const tilt = { on: false, g: 0, b: 0, b0: null, asked: false, ok: false };
+  let overAt = 0;
   const tiltGame = () => game === Jumper || game === Dodge;
   function onTilt(e) { if (e.gamma == null) return; tilt.on = true; tilt.g = e.gamma; tilt.b = e.beta; }
   function enableTilt() {
-    if (tilt.asked || typeof DeviceOrientationEvent === "undefined") return; tilt.asked = true;
+    if (tilt.asked) return; tilt.asked = true;
     addEventListener("deviceorientation", onTilt);
-    // iPhones only send tilt after the visitor allows it, so ask on the first tap
-    if (typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {});
+  }
+  // iPhones only send tilt after the visitor allows it. The request must come from a full tap (a click),
+  // so this runs when they pick the game and again when they tap to start, until it is allowed.
+  function askTilt() {
+    if (!TOUCH || typeof DeviceOrientationEvent === "undefined") return;
+    enableTilt();
+    if (!tilt.ok && typeof DeviceOrientationEvent.requestPermission === "function")
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") tilt.ok = true; }).catch(() => {});
   }
   function applyTilt(dt) {
     if (!(TOUCH && tilt.on && tiltGame())) return;
@@ -835,30 +864,34 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
     g.clearRect(0, 0, W, H);
     if (state === "play") applyTilt(dt);
     if (state === "play") { const alive = game.step(dt); game.draw(); hud();
-      if (!alive) { state = "over"; if (game.score > best.get(cur)) best.set(cur, game.score); hud(); } }
+      if (TOUCH && tiltGame() && !tilt.on) { g.fillStyle = css("--muted"); g.textAlign = "center"; g.font = "13px Inter, sans-serif"; g.fillText("Tilt your phone to steer", W / 2, 24); }
+      if (!alive) { state = "over"; overAt = performance.now(); if (game.score > best.get(cur)) best.set(cur, game.score); hud(); } }
     else { game.draw(); }
     if (state === "ready") msg(GAMES.find(x => x.id === cur).name, TOUCH ? (tiltGame() ? "Tap to start, then tilt your phone" : "Tap to start") : "Click to start");
     if (state === "over") { g.fillStyle = css("--pagebg"); g.globalAlpha = .75; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-      msg("Score " + (game === Dodge ? game.score.toFixed(1) + "s" : game.score), TOUCH ? "Tap to play again" : "Click to play again"); }
+      msg((game === Whack ? "Time's up! " : "") + "Score " + (game === Dodge ? game.score.toFixed(1) + "s" : game.score), TOUCH ? "Tap to play again" : "Click to play again"); }
     raf = requestAnimationFrame(frame); }
 
   function open() { lastFocus = document.activeElement; wrap.hidden = false; showMenu(); $("arc-close").focus(); }
   function close() { cancelAnimationFrame(raf); wrap.hidden = true; state = "menu"; if (lastFocus) lastFocus.focus(); }
   function showMenu() { cancelAnimationFrame(raf); state = "menu"; $("arc-menu").hidden = false; $("arc-play").hidden = true; $("arc-back").hidden = true; $("arc-t").textContent = "Pick a game"; drawIcons(); }
-  function pick(id) { cur = id; game = IMPL[id]; game.dead = false; game.start(); state = "ready";
+  function pick(id) { if (id === "dodge") askTilt(); cur = id; game = IMPL[id]; game.dead = false; game.start(); state = "ready";
     $("arc-menu").hidden = true; $("arc-play").hidden = false; $("arc-back").hidden = false; $("arc-t").textContent = GAMES.find(x => x.id === id).name;
     hud(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }
 
   function pos(e) { const r = cv.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e;
     mouse.x = Math.max(0, Math.min(W, (pt.clientX - r.left) / r.width * W)); mouse.y = Math.max(0, Math.min(H, (pt.clientY - r.top) / r.height * H)); }
-  const fingerOK = () => !(TOUCH && tilt.on && tiltGame());
+  cv.addEventListener("click", () => { if (tiltGame()) askTilt(); });
+  const fingerOK = () => !(TOUCH && tiltGame());
   cv.addEventListener("pointermove", e => { if (fingerOK()) pos(e); }); cv.addEventListener("touchmove", e => { if (fingerOK()) pos(e); e.preventDefault(); }, { passive: false });
   cv.addEventListener("pointerdown", e => {
+    if (state === "over" && performance.now() - overAt < 900) return;
     if (state === "ready" || state === "over") {
-      if (TOUCH && tiltGame()) { enableTilt(); tilt.b0 = null; mouse.x = W / 2; mouse.y = H / 2; } else pos(e);
+      if (TOUCH && tiltGame()) { tilt.b0 = null; mouse.x = W / 2; mouse.y = H / 2; } else pos(e);
       game.dead = false; game.start(); state = "play"; return; }
-    pos(e);
-    if (state === "play" && game === Stack) Stack.tap(); });
+    if (fingerOK()) pos(e);
+    if (state === "play" && game === Stack) Stack.tap();
+    if (state === "play" && game === Whack) Whack.tap(mouse.x, mouse.y); });
   addEventListener("keydown", e => { if (wrap.hidden) return;
     if (e.key === "Escape") close();
     if (e.key === " " && state !== "menu" && document.activeElement !== $("arc-back") && document.activeElement !== $("arc-close")) { e.preventDefault(); cv.dispatchEvent(new PointerEvent("pointerdown", { clientX: cv.getBoundingClientRect().left + mouse.x * cv.getBoundingClientRect().width / W, clientY: cv.getBoundingClientRect().top + mouse.y * cv.getBoundingClientRect().height / H })); } });
