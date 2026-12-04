@@ -298,6 +298,17 @@ button.next{width:100%;font:inherit;background:none;border:0;border-top:1px soli
 button.next .nt{display:flex;align-items:center;gap:14px;font-family:Sora,sans-serif;font-size:20px}
 button.next .mini{width:28px;height:28px;border-radius:50%;background:var(--nc)}
 button.next:hover .nt,button.next:focus-visible .nt{text-decoration:underline;text-underline-offset:4px}
+.contact{margin-top:28px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--pop)}
+.contact p{margin:0;font-family:Sora,sans-serif;font-size:17px;color:var(--ink)}
+.contact-btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--acc);color:var(--acc-on);text-decoration:none;font-size:14.5px;font-weight:500}
+.contact-btn{border:0;font-family:inherit;cursor:pointer}.contact-btn:hover,.contact-btn:focus-visible{opacity:.88}.contact-btn:disabled{opacity:.5;cursor:default}
+.contact-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.contact-form{display:flex;flex-direction:column;gap:14px;margin-top:20px}.contact-form[hidden]{display:none}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:560px){.cf-row{grid-template-columns:1fr}}
+.contact-form label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}
+.contact-form input,.contact-form textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.contact-form input:focus,.contact-form textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.cf-hp{display:none}.cf-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cf-status{font-size:14px;color:var(--muted)}
 .who2{display:flex;align-items:center;gap:18px}.page-about summary{color:var(--muted);font-weight:500}
 @media (max-width:820px){.cards{grid-template-columns:1fr}}
 @media (max-width:640px){
@@ -635,8 +646,37 @@ const sectionMeta = id => groups[id] || info[id];
 function nextHTML(key) {
   const n = sectionOrder[(sectionOrder.indexOf(key) + 1) % sectionOrder.length];
   const m = sectionMeta(n);
-  return `<button type="button" class="next" data-next="${n}" style="--nc:${m.color}"><span class="lbl">Next</span><span class="nt"><span class="mini"></span>${m.title}</span></button>`;
+  return `<button type="button" class="next" data-next="${n}" style="--nc:${m.color}"><span class="lbl">Next</span><span class="nt"><span class="mini"></span>${m.title}</span></button>` + contactHTML();
 }
+const FORM_KEY = "be65c1be-4e83-4daf-8a7e-5a7320ac3961";
+function contactHTML() {
+  return `<div class="contact"><div class="contact-top"><p>Like what you see?</p><button type="button" class="contact-btn">Get in touch</button></div>
+  <form class="contact-form" hidden>
+    <div class="cf-row"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
+    <label>Message<textarea name="message" rows="4" required></textarea></label>
+    <input type="checkbox" name="botcheck" class="cf-hp" tabindex="-1" autocomplete="off">
+    <div class="cf-foot"><button type="submit" class="contact-btn">Send</button><span class="cf-status" role="status"></span></div>
+  </form></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".contact-top .contact-btn"); if (!b) return;
+  const f = b.closest(".contact").querySelector(".contact-form"); f.hidden = !f.hidden;
+  if (!f.hidden) f.querySelector("input[name=name]").focus();
+});
+document.addEventListener("submit", async e => {
+  const f = e.target.closest(".contact-form"); if (!f) return; e.preventDefault();
+  const st = f.querySelector(".cf-status"), btn = f.querySelector("button[type=submit]");
+  const d = Object.fromEntries(new FormData(f)); if (d.botcheck) return;
+  btn.disabled = true; st.textContent = "Sending...";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: FORM_KEY, subject: "New message from your portfolio", from_name: d.name, name: d.name, email: d.email, message: d.message }) });
+    const j = await r.json();
+    if (j.success) { f.reset(); st.textContent = "Thanks! Your message is on its way."; }
+    else st.textContent = "That didn't go through. Please try again.";
+  } catch (_) { st.textContent = "That didn't go through. Please check your connection and try again."; }
+  btn.disabled = false;
+});
 function infoHTML(key) {
   const d = info[key];
   return topHTML(d.title, d.color) + `<div class="page-body"><div class="page-inner">${d.html}${nextHTML(key)}</div></div>`;
