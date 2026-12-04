@@ -360,6 +360,15 @@ button.next:hover .nt,button.next:focus-visible .nt{text-decoration:underline;te
 body{top:0!important}
 .goog-text-highlight{background:none!important;box-shadow:none!important}
 @media (max-width:640px){.lang-btn .lang-cur{display:none}.lang-btn{margin-right:10px}}
+
+.set-wrap{position:relative;display:flex}
+.set-btn{display:grid;place-items:center;width:30px;height:30px;padding:0;background:none;border:0;border-radius:50%;color:var(--muted);cursor:pointer}
+.set-btn:hover,.set-btn[aria-expanded=true]{color:var(--ink);background:var(--chip)}
+.set-btn svg{width:19px;height:19px}
+.set-pop{position:absolute;top:calc(100% + 10px);right:0;z-index:7;min-width:220px;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--pop);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.set-pop[hidden]{display:none}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 10px;font-size:13.5px;color:var(--muted)}
+.set-pop .lang-btn{margin:0!important}.set-pop .lang-btn .lang-cur,.set-pop .switch .swl{display:inline!important}
 </style>
 </head>
 <body>
@@ -1023,5 +1032,19 @@ addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("de
   new MutationObserver(labelAll).observe(document.body,{childList:true,subtree:true});
   labelAll(); window.__lang={open,render,choose,curCode};
 })();
-</script></body>
+</script><script>
+(()=>{const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function wrap(box){if(!box||box.querySelector(".set-wrap"))return;const lb=box.querySelector(".lang-btn"),sw=box.querySelector(".switch");if(!lb||!sw)return;
+  const w=document.createElement("div");w.className="set-wrap";w.innerHTML='<button type="button" class="set-btn" aria-label="Settings" aria-expanded="false" title="Settings">'+GEAR+'</button><div class="set-pop" hidden><div class="set-row"><span>Language</span></div><div class="set-row"><span>Theme</span></div></div>';
+  lb.before(w);const rows=w.querySelectorAll(".set-row");rows[0].appendChild(lb);rows[1].appendChild(sw);}
+function all(){wrap(document.querySelector("nav .right-links"));document.querySelectorAll(".bar-r,.arc-r").forEach(wrap);}
+function closeAll(ex){document.querySelectorAll(".set-wrap").forEach(w=>{if(w===ex)return;w.querySelector(".set-pop").hidden=true;w.querySelector(".set-btn").setAttribute("aria-expanded","false");});}
+document.addEventListener("click",e=>{const b=e.target.closest(".set-btn");
+  if(b){const w=b.parentNode,p=w.querySelector(".set-pop");closeAll(w);p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));return;}
+  if(e.target.closest(".lang-btn"))return closeAll();
+  if(!e.target.closest(".set-pop"))closeAll();});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true});})();
+</script>
+</body>
 </html>
