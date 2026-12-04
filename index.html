@@ -705,6 +705,10 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
   const tree=document.getElementById("tree"), q=document.getElementById("q"), bar=document.getElementById("lossbar"), lv=document.getElementById("lossval");
   let pick=-1, busy=false, edges, halos, nodes, groups, runner;
   const hello=document.getElementById("hello"); const LINE=hello.textContent.replace(/!$/,"")+", let's boost you to where you need to be."; hello.hidden=true;
+  const SRC=document.createElement("div");SRC.id="leaf-src";SRC.setAttribute("aria-hidden","true");SRC.style.cssText="position:absolute;left:-9999px;top:0;width:1px;overflow:hidden";
+  SRC.innerHTML=opts4.map(o=>"<span>"+o[0]+"</span>").join("");document.body.appendChild(SRC);
+  function TL(i){const t=SRC.children[i].textContent.trim();return t||opts4[i][0];}
+  new MutationObserver(()=>{if(!groups)return;groups.forEach((g,i)=>{const t=g.querySelector("text"),v=TL(i);if(t.textContent!==v){t.textContent=v;g.setAttribute("aria-label",v);}});}).observe(SRC,{subtree:true,childList:true,characterData:true});
   function el(t,a,p=tree){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
   function build(){tree.innerHTML="";
     layout();
@@ -713,7 +717,7 @@ addEventListener("load",applyTheme);document.addEventListener("click",e=>{if(!e.
     groups=LX.map((x,i)=>{const LY=LYS[i];const g=el("g",{class:"leaf",tabindex:0,role:"button","aria-label":opts4[i][0]});
       el("circle",{cx:x,cy:LY,r:44,fill:"transparent"},g);
       el("circle",{cx:x,cy:LY,r:10,class:"n"},g);
-      el("text",MOB?{x:x+32,y:LY+7,"text-anchor":"start"}:{x:x,y:LY+50},g).textContent=opts4[i][0];
+      el("text",MOB?{x:x+32,y:LY+7,"text-anchor":"start","class":"notranslate"}:{x:x,y:LY+50,"class":"notranslate"},g).textContent=TL(i);
       g.addEventListener("mouseenter",()=>peek(i));g.addEventListener("mouseleave",()=>peek(-1));
       g.addEventListener("focus",()=>peek(i));g.addEventListener("blur",()=>peek(-1));
       g.addEventListener("click",()=>choose(i));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(i);}});
