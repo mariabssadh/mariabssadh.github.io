@@ -298,10 +298,15 @@ button.next{width:100%;font:inherit;background:none;border:0;border-top:1px soli
 button.next .nt{display:flex;align-items:center;gap:14px;font-family:Sora,sans-serif;font-size:20px}
 button.next .mini{width:28px;height:28px;border-radius:50%;background:var(--nc)}
 button.next:hover .nt,button.next:focus-visible .nt{text-decoration:underline;text-underline-offset:4px}
-.contact{margin-top:28px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--pop)}
+.contact{margin-top:70px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--pop)}
 .contact p{margin:0;font-family:Sora,sans-serif;font-size:17px;color:var(--ink)}
 .contact-btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--acc);color:var(--acc-on);text-decoration:none;font-size:14.5px;font-weight:500}
 .contact-btn{border:0;font-family:inherit;cursor:pointer}.contact-btn:hover,.contact-btn:focus-visible{opacity:.88}.contact-btn:disabled{opacity:.5;cursor:default}
+.pg-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:50%;color:var(--muted);cursor:pointer;padding:0}
+.pg-arrow.prev{left:18px}.pg-arrow.nxt{right:18px}
+.pg-arrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg-arrow:hover,.pg-arrow:focus-visible{color:var(--ink);background:var(--chip)}
+@media (max-width:1240px){.pg-arrow{top:auto;bottom:18px;transform:none;background:var(--pop);border:1px solid var(--line);color:var(--ink)}}
 .contact-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .contact-form{display:flex;flex-direction:column;gap:14px;margin-top:20px}.contact-form[hidden]{display:none}
 .cf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:560px){.cf-row{grid-template-columns:1fr}}
@@ -639,14 +644,14 @@ function groupHTML(tab) {
     <p class="tab-intro">${groups[tab].intro}</p>
     <div class="plist">${projectItems(tab, color)}</div>${nextHTML("projects")}</div></div>`;
 }
-const sectionOrder = SECTION_SEQ;
+const sectionOrder = ["projects", "experience", "education", "skills"];
 groups.projects.color = sectionColor.projects;
 for (const k in info) info[k].color = sectionColor[k];
 const sectionMeta = id => groups[id] || info[id];
 function nextHTML(key) {
-  const n = sectionOrder[(sectionOrder.indexOf(key) + 1) % sectionOrder.length];
-  const m = sectionMeta(n);
-  return `<button type="button" class="next" data-next="${n}" style="--nc:${m.color}"><span class="lbl">Next</span><span class="nt"><span class="mini"></span>${m.title}</span></button>` + contactHTML();
+  const i = sectionOrder.indexOf(key), p = sectionOrder[i - 1], n = sectionOrder[i + 1];
+  const arrow = (k, dir) => k ? `<button type="button" class="pg-arrow ${dir}" data-next="${k}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${sectionMeta(k).title}" title="${sectionMeta(k).title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg></button>` : "";
+  return arrow(p, "prev") + arrow(n, "nxt") + contactHTML();
 }
 const FORM_KEY = "be65c1be-4e83-4daf-8a7e-5a7320ac3961";
 function contactHTML() {
